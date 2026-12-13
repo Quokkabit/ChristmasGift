@@ -86,6 +86,7 @@ body::after{content:"";position:fixed;left:-15%;right:-15%;bottom:-24vh;height:4
 .rb{position:relative;transform:none;animation:none;width:clamp(40px,11vw,54px);font-size:17px}
 .rb::before{inset:0;border:0;animation:none;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.7) 0 8%,var(--c) 42%,rgba(0,0,0,.35) 125%);box-shadow:0 6px 16px rgba(0,0,0,.5),0 0 20px var(--c)}
 .rb:active{transform:scale(.94)}.rb.o{filter:saturate(.5) brightness(.85)}
+@keyframes reason-drift{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(var(--dx1),var(--dy1)) rotate(10deg)}50%{transform:translate(var(--dx2),var(--dy2)) rotate(-8deg)}75%{transform:translate(var(--dx3),var(--dy3)) rotate(6deg)}}
 .modal{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:rgba(60,20,10,.55);animation:fade .3s}
 .card{text-align:center;margin:0;max-width:380px;max-height:80vh;overflow-y:auto}.rtxt.l{text-align:left;line-height:1.65}.sg{text-align:right;font-style:italic;color:#8a6f62;margin:6px 0}
 .no{font-family:"Great Vibes",cursive;font-weight:400;font-size:34px;color:#a8323f}.rtxt{font-size:1.15em;margin:8px 0 14px}.tap{font-size:.8em;color:#9a8374;font-style:italic}
@@ -105,7 +106,17 @@ body::after{content:"";position:fixed;left:-15%;right:-15%;bottom:-24vh;height:4
 .clus{left:-5%;top:36%;width:clamp(54px,14vw,110px);transform-origin:50% 0;animation:dsw 7s ease-in-out -1s infinite;--a:6deg;--b:11deg}
 @keyframes dsw{0%,100%{transform:rotate(var(--a))}50%{transform:rotate(var(--b))}}
 .mini .gold{width:clamp(90px,26vw,200px);opacity:.85}.mini .magn,.mini .pale{opacity:.8}
-.sheet>*:not(.decor){position:relative;z-index:1}
+.sheet>*:not(.decor):not(.modal):not(.rg){position:relative;z-index:1}
+@media (hover:none) and (pointer:coarse), (max-width:1024px){
+  .sheet>*:not(.decor):not(.modal):not(.rg){z-index:2}
+  .rg{position:fixed;inset:0;z-index:1;display:block;max-width:none;margin:0;pointer-events:none}
+  .rb{position:absolute;left:var(--x);top:var(--y);width:36px;font-size:14px;pointer-events:auto;touch-action:manipulation;animation:reason-drift var(--duration) ease-in-out var(--delay) infinite;will-change:transform}
+  .rb.o{animation-play-state:paused;opacity:.6}
+}
+@media (prefers-reduced-motion:reduce){
+  .rg{position:relative;inset:auto;z-index:1;display:grid;grid-template-columns:repeat(5,1fr);gap:14px 8px;max-width:420px;margin:26px auto;pointer-events:auto}
+  .rb{position:relative;left:auto;top:auto;width:clamp(40px,11vw,54px);font-size:17px;animation:none;will-change:auto}
+}
 .swag{top:-1%;left:0;right:0;margin:0 auto;width:min(100vw,520px)}
 .snowm{position:absolute;left:-13%;bottom:-2%;width:26%;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(90,40,20,.35))}
 .gift{width:clamp(56px,24%,100px);aspect-ratio:auto}.gift::before{border-radius:16px;inset:-4%}.gift img{width:100%;display:block;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
@@ -736,7 +747,19 @@ function Reasons() {
   const pick = () => { const left = R.map((_, i) => i).filter(i => !o[i]); open(left.length ? left[Math.floor(Math.random() * left.length)] : Math.floor(Math.random() * R.length)); };
   return html`<${Head} title=${R.length + " Reasons"} sub=${Object.keys(o).length + " of " + R.length + " opened"} img=${ART.candy} />
     <button class="pick" onClick=${pick}>surprise me</button>
-    <div class="rg">${R.map((_, i) => html`<button key=${i} class=${"orn rb" + (o[i] ? " o" : "")} style=${{ "--c": COL[i % COL.length] }} onClick=${() => open(i)}>${i + 1}</button>`)}</div>
+    <div class="rg">${R.map((_, i) => html`<button key=${i} class=${"orn rb" + (o[i] ? " o" : "")} style=${{
+      "--c": COL[i % COL.length],
+      "--x": (4 + (i * 37) % 92) + "%",
+      "--y": (7 + (i * 53) % 90) + "%",
+      "--dx1": ((i * 29) % 241 - 120) + "px",
+      "--dy1": ((i * 41) % 361 - 180) + "px",
+      "--dx2": ((i * 53) % 321 - 160) + "px",
+      "--dy2": ((i * 67) % 401 - 200) + "px",
+      "--dx3": ((i * 79) % 241 - 120) + "px",
+      "--dy3": ((i * 97) % 361 - 180) + "px",
+      "--duration": (22 + i % 17) + "s",
+      "--delay": (-((i * 7) % 37)) + "s",
+    }} onClick=${() => open(i)}>${i + 1}</button>`)}</div>
     ${cur !== null && html`<div class="modal" onClick=${() => setCur(null)}><div class="paper card"><p class="no">Reason ${cur + 1}</p><p class="rtxt">${R[cur]}</p><p class="tap">tap to close</p></div></div>`}`;
 }
 
