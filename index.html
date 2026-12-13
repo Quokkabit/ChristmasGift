@@ -147,9 +147,10 @@ body::after{content:"";position:fixed;left:-15%;right:-15%;bottom:-24vh;height:4
 .twine{position:absolute;left:-18px;top:0;width:calc(100% + 36px);height:30px;overflow:visible}
 .twine path{stroke:#a47f4a;stroke-width:2;fill:none;vector-effect:non-scaling-stroke}
 .hp{position:absolute;width:27%;aspect-ratio:.82;transform:translateX(-50%) rotate(var(--r));transform-origin:50% 0;perspective:700px;cursor:pointer;animation:hsw 6s ease-in-out var(--d) infinite}
+.hp.wide{width:31%;aspect-ratio:1.15}
 @keyframes hsw{0%,100%{transform:translateX(-50%) rotate(calc(var(--r) - 1.6deg))}50%{transform:translateX(-50%) rotate(calc(var(--r) + 1.6deg))}}
 .hp::before{content:"";position:absolute;left:50%;top:-12px;width:12px;height:24px;margin-left:-6px;border-radius:3px;z-index:2;background:linear-gradient(90deg,#c99a5e,#ecc890)}
-.hp .fa{padding:6px 6px 26px}.hp .fb{font-size:19px;padding:8px;line-height:1.1}
+.hp .fa{padding:6px 6px 26px}.hp.wide .fa{padding-bottom:18px}.hp .fb{font-size:19px;padding:8px;line-height:1.1}
 .pick{display:block;margin:6px auto 0;border:1px solid #b4323f;background:#fff8ee;color:#9b2230;border-radius:99px;padding:8px 22px;font-style:italic;font-size:18px;letter-spacing:.06em}
 .env2.lk{opacity:.55}
 .cnt{text-decoration:none;position:absolute;right:16px;top:50%;transform:translateY(-50%);font-family:"Great Vibes",cursive;font-size:28px;color:#9b2230}
@@ -181,7 +182,7 @@ const C = {
   flowers: ["assets/images/flowers/bloom-01.webp","assets/images/flowers/bloom-02.webp","assets/images/flowers/bloom-03.webp","assets/images/flowers/bloom-04.webp","assets/images/flowers/bloom-05.webp","assets/images/flowers/bloom-06.webp","assets/images/flowers/bloom-07.webp","assets/images/flowers/bloom-08.webp","assets/images/flowers/bloom-09.webp","assets/images/flowers/bloom-10.webp","assets/images/flowers/bloom-11.webp","assets/images/flowers/bloom-12.webp","assets/images/flowers/bloom-13.webp","assets/images/flowers/bloom-14.webp","assets/images/flowers/bloom-15.webp","assets/images/flowers/bloom-16.webp","assets/images/flowers/bloom-17.webp","assets/images/flowers/bloom-18.webp","assets/images/flowers/bloom-19.webp","assets/images/flowers/bloom-20.webp","assets/images/flowers/bloom-21.webp","assets/images/flowers/bloom-22.webp","assets/images/flowers/bloom-23.webp","assets/images/flowers/bloom-24.webp","assets/images/flowers/bloom-25.webp"],
   decor: {gold: "assets/images/ornaments/decor-gold.webp",magnolia: "assets/images/ornaments/decor-magnolia.webp",pale: "assets/images/ornaments/decor-pale.webp",cluster: "assets/images/ornaments/decor-cluster.webp"},                      // flower PNG cut-outs; first two also frame the lock
   /* =====================================================================
-     MEMORIES: THE HANGING PHOTO CARDS            (18 photos so far, more coming)
+     MEMORIES: THE HANGING PHOTO CARDS            (38 photos so far, more coming)
      ---------------------------------------------------------------------
      Every card has a NUMBER. Card N is built from three lists below:
         captions[N]  = the words on the BACK of the card  <-- CHANGE THESE
@@ -210,6 +211,26 @@ const C = {
      CARD 16  Discord call on the phone, 5:45 AM
      CARD 17  Discord stream room, two of us in it
      CARD 18  Discord lounge, hours into the call
+     CARD 19  sideways selfie at home
+     CARD 20  school-day selfie with glasses
+     CARD 21  another sideways selfie at home
+     CARD 22  sunny-day selfie in a striped sweater
+     CARD 23  field-day selfie with a peace sign
+     CARD 24  red hoodie on a quiet day outside
+     CARD 25  Minecraft, cherry blossoms and cats
+     CARD 26  campus selfie with glasses
+     CARD 27  classroom selfie and peace signs
+     CARD 28  school uniform selfie among the leaves
+     CARD 29  cozy sideways selfie at home
+     CARD 30  selfie beside the red backpack
+     CARD 31  selfie with the little cat sticker
+     CARD 32  sunny school-day selfie
+     CARD 33  Roblox avatars in matching orange
+     CARD 34  close-up selfie in the classroom
+     CARD 35  Minecraft village, day 10
+     CARD 36  Minecraft farm path, day 11
+     CARD 37  Minecraft village walk, day 15
+     CARD 38  another view from day 15
      ===================================================================== */
   captions: [
     /* 1  */ "Peace signs and the longest bus ride",
@@ -230,6 +251,26 @@ const C = {
     /* 16 */ "Still talking at 5:45 in the morning",
     /* 17 */ "The stream room: where our nights go",
     /* 18 */ "Hours and hours in the lounge",
+    /* 19 */ "The softest little sideways selfie",
+    /* 20 */ "A school-day peace sign, saved forever",
+    /* 21 */ "A lazy-day selfie I keep coming back to",
+    /* 22 */ "Sunshine looks good on you",
+    /* 23 */ "A field-day smile, saved forever",
+    /* 24 */ "Your red hoodie makes any day feel cozy",
+    /* 25 */ "Cherry blossoms, sleepy cats, and us",
+    /* 26 */ "Those glasses and your campus-day smile",
+    /* 27 */ "A classroom selfie, made better by you",
+    /* 28 */ "One more school-day close-up",
+    /* 29 */ "A cozy little moment from home",
+    /* 30 */ "Your backpack, my favorite smile",
+    /* 31 */ "Even that little cat can't hide your smile",
+    /* 32 */ "That bright-sky, school-day kind of glow",
+    /* 33 */ "Our orange-outfit Roblox date",
+    /* 34 */ "A little look from the middle of class",
+    /* 35 */ "Day 10, still building our little world",
+    /* 36 */ "Day 11, and there are cats everywhere",
+    /* 37 */ "Day 15, with every cat following us",
+    /* 38 */ "One more walk through our little village",
   ],
   photoPos: [
     /* 1  */ "50% 50%",
@@ -250,7 +291,28 @@ const C = {
     /* 16 */ "50% 50%",
     /* 17 */ "50% 50%",
     /* 18 */ "50% 50%",
+    /* 19 */ "77% 50%",
+    /* 20 */ "55% 40%",
+    /* 21 */ "77% 50%",
+    /* 22 */ "50% 34%",
+    /* 23 */ "50% 35%",
+    /* 24 */ "50% 50%",
+    /* 25 */ "50% 50%",
+    /* 26 */ "50% 38%",
+    /* 27 */ "50% 36%",
+    /* 28 */ "50% 30%",
+    /* 29 */ "77% 50%",
+    /* 30 */ "62% 34%",
+    /* 31 */ "50% 38%",
+    /* 32 */ "50% 32%",
+    /* 33 */ "50% 50%",
+    /* 34 */ "50% 38%",
+    /* 35 */ "52% 50%",
+    /* 36 */ "50% 50%",
+    /* 37 */ "50% 50%",
+    /* 38 */ "50% 50%",
   ],
+  photoStyle: {25: "wide", 33: "wide", 35: "wide", 36: "wide", 37: "wide", 38: "wide"},
   photos: [
     /* 1  */ "assets/images/memories/photo-01.webp",
     /* 2  */ "assets/images/memories/photo-02.webp",
@@ -270,6 +332,26 @@ const C = {
     /* 16 */ "assets/images/memories/photo-16.webp",
     /* 17 */ "assets/images/memories/photo-17.webp",
     /* 18 */ "assets/images/memories/photo-18.webp",
+    /* 19 */ "assets/images/memories/photo-19.webp",
+    /* 20 */ "assets/images/memories/photo-20.jpg",
+    /* 21 */ "assets/images/memories/photo-21.webp",
+    /* 22 */ "assets/images/memories/photo-23.jpg",
+    /* 23 */ "assets/images/memories/photo-24.jpg",
+    /* 24 */ "assets/images/memories/photo-25.jpg",
+    /* 25 */ "assets/images/memories/photo-26.png",
+    /* 26 */ "assets/images/memories/photo-27.jpg",
+    /* 27 */ "assets/images/memories/photo-28.jpg",
+    /* 28 */ "assets/images/memories/photo-29.jpg",
+    /* 29 */ "assets/images/memories/photo-30.webp",
+    /* 30 */ "assets/images/memories/photo-31.jpg",
+    /* 31 */ "assets/images/memories/photo-32.jpg",
+    /* 32 */ "assets/images/memories/photo-33.jpg",
+    /* 33 */ "assets/images/memories/photo-34.jpg",
+    /* 34 */ "assets/images/memories/photo-35.jpg",
+    /* 35 */ "assets/images/memories/photo-36.png",
+    /* 36 */ "assets/images/memories/photo-37.png",
+    /* 37 */ "assets/images/memories/photo-38.png",
+    /* 38 */ "assets/images/memories/photo-39.png",
   ],
   start: "2025-11-29",              // the day you got together
   art: {tree: "assets/images/ornaments/tree-art.webp",gift: "assets/images/ornaments/gift.webp",swag1: "assets/images/ornaments/swag-1.webp",swag2: "assets/images/ornaments/swag-2.webp",candy: "assets/images/ornaments/candy.webp",ginger: "assets/images/ornaments/ginger.webp",hollyswag: "assets/images/ornaments/holly-swag.webp",mistletoe: "assets/images/ornaments/mistletoe.webp",bells: "assets/images/ornaments/bells.webp",holly: "assets/images/ornaments/holly.webp",snowman: "assets/images/ornaments/snowman.webp",hollyvint: "assets/images/ornaments/holly-vintage.webp",seal: "assets/images/ornaments/seal.webp",cassette: "assets/images/ornaments/cassette.webp",quote: "assets/images/ornaments/quote.webp",floral: "assets/images/ornaments/floral.webp",frame: "assets/images/ornaments/frame.webp"},
@@ -635,7 +717,7 @@ function playTrack(i) {
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem("lyly_" + k)) ?? d; } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem("lyly_" + k, JSON.stringify(v)); } catch (e) {} } };
 
 function Garland() {
-  const P = C.photos.length ? C.photos : Array.from({ length: 18 }, () => ""), [f, setF] = useState({}), rows = [];
+  const P = C.photos.length ? C.photos : Array.from({ length: C.captions.length }, () => ""), [f, setF] = useState({}), rows = [];
   for (let i = 0; i < P.length; i += 3) rows.push(P.slice(i, i + 3).map((src, j) => ({ src, i: i + j })));
   const XS = [[.18, .5, .82], [.17, .5, .83]];
   return html`<${Head} title="Our Memories" sub="scroll down, tap a photo to turn it over" />
@@ -643,7 +725,7 @@ function Garland() {
     <div class="wall">${rows.map((row, r) => html`<div key=${r} class="strand" style=${{ "--t": (r % 2 ? 1.8 : -1.8) + "deg" }}>
       <svg class="twine" viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0 4 Q50 24 100 4" /></svg>
       ${row.map((p, j) => { const t = XS[r % 2][j], y = 4 + 40 * t * (1 - t);
-        return html`<div key=${p.i} class=${"hp" + (f[p.i] ? " f" : "")} style=${{ left: t * 100 + "%", top: y + "px", "--r": (((p.i * 37) % 17) - 8) + "deg", "--d": ((p.i * .41) % 2.4) + "s" }} onClick=${() => setF({ ...f, [p.i]: !f[p.i] })}>
+        return html`<div key=${p.i} class=${"hp" + (f[p.i] ? " f" : "") + (C.photoStyle[p.i + 1] ? " " + C.photoStyle[p.i + 1] : "")} style=${{ left: t * 100 + "%", top: y + "px", "--r": (((p.i * 37) % 17) - 8) + "deg", "--d": ((p.i * .41) % 2.4) + "s" }} onClick=${() => setF({ ...f, [p.i]: !f[p.i] })}>
           <div class="in"><div class="fa">${p.src ? html`<img src=${p.src} alt="" loading="lazy" style=${{ objectPosition: C.photoPos[p.i] || "50% 50%" }} />` : html`<div class="ph2" />`}</div><div class="fb">${C.captions[p.i] || "a little moment we will never forget"}</div></div></div>`; })}
     </div>`)}</div>`;
 }

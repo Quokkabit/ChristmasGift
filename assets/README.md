@@ -6,5 +6,7 @@
 - `images/memories/` contains the photos shown in the Memories section.
 
 To add a memory, put the image in `images/memories/` (for example,
-`photo-19.webp`). Then add its relative path to the `photos` list in
+`photo-40.jpg`). Then add its relative path to the `photos` list in
 `index.html`, plus a matching caption and photo position at the same index.
+For landscape screenshots, add its card number to `photoStyle` with the
+`wide` style.
