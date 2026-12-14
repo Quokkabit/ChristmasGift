@@ -53,7 +53,15 @@ body::after{content:"";position:fixed;left:-15%;right:-15%;bottom:-24vh;height:4
 .star{width:clamp(40px,11%,54px)}
 .lock::before{opacity:.4;animation:none;border-style:dashed}
 .seen::after{content:"";position:absolute;right:2px;top:2px;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 8px #fff}
-.mute{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:12;width:40px;height:40px;border-radius:50%;border:1px solid rgba(155,34,48,.4);background:rgba(255,248,235,.88);color:#9b2230;font-size:18px}
+.audio-player{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:12;display:flex;align-items:center;gap:4px;width:min(226px,calc(100vw - 24px));padding:6px;border:1px solid rgba(155,34,48,.35);border-radius:999px;background:rgba(255,248,235,.96);color:#5a3a2a;box-shadow:0 6px 18px rgba(90,40,20,.22)}
+.audio-player button{display:grid;place-items:center;border:0}
+.audio-skip{flex:none;width:22px;height:30px;padding:0;border-radius:50%;background:transparent;color:#9b2230;font-size:12px}
+.audio-play{flex:none;width:32px;height:32px;padding:0;border-radius:50%;background:#9b2230;color:#fff4e0;font-size:14px}
+.audio-info{display:grid;flex:1;min-width:0;line-height:1.1}
+.audio-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:600}
+.audio-sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px;color:#8a6f62;font-size:11px}
+.audio-mute{flex:none;width:24px;height:30px;padding:0;border-radius:50%;background:transparent;color:#9b2230;font-size:16px}
+@media(min-width:600px){.audio-player{width:244px}}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:20;background:rgba(110,20,28,.92);color:#fff4e0;padding:10px 18px;border-radius:99px;font-style:italic;letter-spacing:.06em}
 .sheet{position:fixed;inset:0;z-index:10;overflow:auto;overscroll-behavior:contain;padding:max(16px,env(safe-area-inset-top)) 18px 56px;background:linear-gradient(#faf0dd,#eed9b2);animation:rise .6s cubic-bezier(.2,.8,.2,1)}
 @keyframes rise{from{transform:translateY(40px);opacity:0}}
@@ -454,7 +462,7 @@ const C = {
     {
       "t": "Just the Way You Are",
       "a": "Bruno Mars",
-      "src": "assets/audio/just-the-way-you-are.mp3",
+      "src": "assets/audio/Just the Way You Are - Bruno Mars.m4a",
       "n": "A song about loving someone exactly as she is, with nothing to fix. That is you. I would not change your mood, your look, or a single quirk."
     },
     {
@@ -480,6 +488,30 @@ const C = {
       "a": "Bruno Major",
       "src": "assets/audio/nothing.mp3",
       "n": "A cozy night in, games and movies and phones away, and the joy of doing nothing with the right person. Our best nights are exactly that: us, a game, and a lot of laughing. Doing nothing with you is still my favorite plan."
+    },
+    {
+      "t": "Always",
+      "a": "Daniel Caesar",
+      "src": "assets/audio/Always - Daniel Caesar.m4a",
+      "n": "A bittersweet song about a love that stays with someone even as life changes. It reminds me how deeply you have become part of my heart, and how I want to keep choosing us through every season."
+    },
+    {
+      "t": "ILYSB",
+      "a": "LANY",
+      "src": "assets/audio/ILYSB - LANY.m4a",
+      "n": "It captures the giddy rush of falling completely for someone. You still make ordinary moments feel brighter, and I feel lucky that I get to love you out loud."
+    },
+    {
+      "t": "Last Night on Earth",
+      "a": "Green Day",
+      "src": "assets/audio/Last Night on Earth - Green Day.m4a",
+      "n": "Billie Joe wrote this as an intimate love song for his wife. It makes me think that if I had only one night left, my favorite place to spend it would be right beside you."
+    },
+    {
+      "t": "Take A Chance With Me",
+      "a": "NIKI",
+      "src": "assets/audio/mp.m4a",
+      "n": "This song is about being brave enough to admit you want more and asking someone to take a chance on love. It makes me grateful we found each other, and reminds me that I still choose you every day."
     }
   ],
   wishes: [
@@ -745,6 +777,7 @@ function Letter() {
 }
 
 const AUD = { bg: null, cur: null, idx: -1, muted: false, on: [] };
+function watchAudio(a) { const sync = () => AUD.on.forEach(f => f()); ["play", "pause", "ended", "error"].forEach(e => a.addEventListener(e, sync)); }
 const bgPlay = () => { if (AUD.bg) AUD.bg.play().catch(() => {}); };
 function stopTrack() { if (AUD.cur) { AUD.cur.pause(); AUD.cur = null; } AUD.idx = -1; AUD.on.forEach(f => f()); }
 function playTrack(i) {
@@ -754,8 +787,15 @@ function playTrack(i) {
   if (AUD.idx === i) { stopTrack(); bgPlay(); return true; }
   stopTrack(); if (AUD.bg) AUD.bg.pause();
   const a = AUD.cur = new Audio(s.src); a.muted = AUD.muted; AUD.idx = i;
+  watchAudio(a);
   a.onended = () => { stopTrack(); bgPlay(); };
   a.play().catch(() => {}); AUD.on.forEach(f => f()); return true;
+}
+function stepTrack(direction) {
+  const main = C.songs.findIndex(s => s.main);
+  const current = AUD.idx >= 0 ? AUD.idx : main;
+  if (!C.songs.length || current < 0) return;
+  playTrack((current + direction + C.songs.length) % C.songs.length);
 }
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem("lyly_" + k)) ?? d; } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem("lyly_" + k, JSON.stringify(v)); } catch (e) {} } };
 
@@ -865,25 +905,45 @@ const SECS = { letter: Letter, memories: Garland, reasons: Reasons, openwhen: Op
 function App() {
   const [stage, setStage] = useState("gate"), [step, setStep] = useState(0), [bloom, setBloom] = useState(false);
   const [sec, setSec] = useState(null), [seen, setSeen] = useState(new Set()), [muted, setMuted] = useState(false), [toast, setToast] = useState("");
+  const [playing, setPlaying] = useState(false), [audioError, setAudioError] = useState(false), [trackIndex, setTrackIndex] = useState(-1);
   const au = useRef(null);
+  useEffect(() => {
+    const sync = () => { const a = AUD.cur || AUD.bg; setPlaying(Boolean(a && !a.paused)); setAudioError(Boolean(a && a.error)); setTrackIndex(AUD.idx); };
+    AUD.on.push(sync); sync();
+    return () => { AUD.on = AUD.on.filter(f => f !== sync); };
+  }, []);
   const unlock = () => {
     if (step) return;
-    if (C.song) { const a = AUD.bg = au.current = new Audio(C.song); a.loop = true; a.volume = 0; a.play().catch(() => {}); let v = 0; const t = setInterval(() => { v = Math.min(1, v + .04); a.volume = v; if (v >= 1) clearInterval(t); }, 120); }
+    if (C.song) { const a = AUD.bg = au.current = new Audio(C.song); watchAudio(a); a.loop = true; a.volume = 0; a.play().catch(() => setAudioError(true)); let v = 0; const t = setInterval(() => { v = Math.min(.42, v + .02); a.volume = v; if (v >= .42) clearInterval(t); }, 120); }
     setStep(1); [[800, 2], [1400, 3], [2050, 4]].forEach(([ms, s]) => setTimeout(() => setStep(s), ms));
     setTimeout(() => { setBloom(true); setStage("bloom"); setTimeout(() => setStage("hub"), 3000); }, 2300);
   };
+  const togglePlayback = () => {
+    const a = AUD.cur || AUD.bg;
+    if (!a) return;
+    if (a.paused) { setAudioError(false); a.play().catch(() => setAudioError(true)); }
+    else a.pause();
+  };
+  const toggleMute = () => { AUD.muted = !muted; if (AUD.bg) AUD.bg.muted = AUD.muted; if (AUD.cur) AUD.cur.muted = AUD.muted; setMuted(AUD.muted); };
   const go = id => {
     if (id === "star" && !NEED.every(k => seen.has(k))) { setToast("Open the other ornaments first"); setTimeout(() => setToast(""), 2200); return; }
     setSeen(new Set(seen).add(id)); setSec(id);
   };
   const Body = sec && SECS[sec];
+  const playerSong = trackIndex >= 0 ? C.songs[trackIndex] : C.songs.find(s => s.main);
   return html`<${React.Fragment}>
     <${Snow} /><${Decor} />
     ${stage !== "hub" && html`<${Gate} step=${step} out=${stage === "bloom"} onClick=${unlock} />`}
     ${stage === "hub" && html`<${Hub} seen=${seen} go=${go} />`}
     ${bloom && html`<${Bloom} onDone=${() => setBloom(false)} />`}
     ${sec && html`<div class="sheet"><${Decor} mini=${true} /><button class="back" onClick=${() => setSec(null)}>\u2039 Back to the tree</button><${Body} /></div>`}
-    ${stage === "hub" && html`<button class="mute" aria-label="Mute" onClick=${() => { AUD.muted = !muted; if (AUD.bg) AUD.bg.muted = AUD.muted; if (AUD.cur) AUD.cur.muted = AUD.muted; setMuted(!muted); }}>${muted ? "\u00d7" : "\u266a"}</button>`}
+    ${stage === "hub" && html`<div class="audio-player" role="group" aria-label="Audio player">
+      <button class="audio-skip" type="button" aria-label="Previous song" onClick=${() => stepTrack(-1)}>\u23ee</button>
+      <button class="audio-play" type="button" aria-label=${playing ? "Pause music" : "Play music"} onClick=${togglePlayback}>${playing ? "\u23f8" : "\u25b6"}</button>
+      <div class="audio-info"><b class="audio-title">${playerSong ? playerSong.t : "Coming Up Roses"}</b><span class="audio-sub">${audioError ? "Audio unavailable" : playerSong ? playerSong.a : "Harry Styles"}</span></div>
+      <button class="audio-skip" type="button" aria-label="Next song" onClick=${() => stepTrack(1)}>\u23ed</button>
+      <button class="audio-mute" type="button" aria-label=${muted ? "Unmute" : "Mute"} onClick=${toggleMute}>${muted ? "\u00d7" : "\u266a"}</button>
+    </div>`}
     ${toast && html`<div class="toast">${toast}</div>`}
   <//>`;
 }
