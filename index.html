@@ -151,11 +151,23 @@ body::after{content:"";position:fixed;left:-15%;right:-15%;bottom:-24vh;height:4
 .strand{position:relative;height:clamp(200px,56vw,250px);transform:rotate(var(--t))}
 .twine{position:absolute;left:-18px;top:0;width:calc(100% + 36px);height:30px;overflow:visible}
 .twine path{stroke:#a47f4a;stroke-width:2;fill:none;vector-effect:non-scaling-stroke}
-.hp{position:absolute;width:27%;aspect-ratio:.82;transform:translateX(-50%) rotate(var(--r));transform-origin:50% 0;perspective:700px;cursor:pointer;animation:hsw 6s ease-in-out var(--d) infinite}
+.hp{position:absolute;width:27%;aspect-ratio:.82;padding:0;border:0;background:transparent;color:inherit;transform:translateX(-50%) rotate(var(--r));transform-origin:50% 0;perspective:700px;cursor:pointer;animation:hsw 6s ease-in-out var(--d) infinite}
 .hp.wide{width:31%;aspect-ratio:1.15}
 @keyframes hsw{0%,100%{transform:translateX(-50%) rotate(calc(var(--r) - 1.6deg))}50%{transform:translateX(-50%) rotate(calc(var(--r) + 1.6deg))}}
 .hp::before{content:"";position:absolute;left:50%;top:-12px;width:12px;height:24px;margin-left:-6px;border-radius:3px;z-index:2;background:linear-gradient(90deg,#c99a5e,#ecc890)}
 .hp .fa{padding:6px 6px 26px}.hp.wide .fa{padding-bottom:18px}.hp .fb{font-size:19px;padding:8px;line-height:1.1}
+.memory-modal{padding:56px 18px 20px}
+.memory-close{position:absolute;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));width:42px;height:42px;border:1px solid rgba(155,34,48,.4);border-radius:50%;background:#fff8ee;color:#9b2230;font-size:28px;line-height:1}
+.memory-card{position:relative;width:min(88vw,520px);height:min(76vh,680px);height:min(76dvh,680px);perspective:1200px;cursor:pointer;outline:none}
+.memory-card:focus-visible{border-radius:6px;outline:3px solid #9b2230;outline-offset:4px}
+.memory-card .in{border-radius:6px}
+.memory-face{position:absolute;inset:0;overflow:auto;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:10px solid #fffaf4;border-radius:6px;background:#fffaf4;box-shadow:0 18px 42px rgba(40,20,10,.4)}
+.memory-front{display:grid;place-items:center;padding:12px}
+.memory-front img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
+.memory-back{transform:rotateY(180deg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(22px,6vw,44px);text-align:center;color:var(--ink);background:linear-gradient(#fffdf8,#fbf5ea)}
+.memory-back b{flex:none;font-family:"Great Vibes",cursive;font-weight:400;font-size:clamp(30px,8vw,42px);color:#a8323f}
+.memory-back p{margin:12px 0;font-size:clamp(22px,6vw,34px);line-height:1.35;white-space:pre-line;overflow-wrap:anywhere}
+.memory-back small{flex:none;margin-top:12px;font-style:italic;font-size:15px;color:#9a8374}
 .pick{display:block;margin:6px auto 0;border:1px solid #b4323f;background:#fff8ee;color:#9b2230;border-radius:99px;padding:8px 22px;font-style:italic;font-size:18px;letter-spacing:.06em}
 .env2.lk{opacity:.55}
 .cnt{text-decoration:none;position:absolute;right:16px;top:50%;transform:translateY(-50%);font-family:"Great Vibes",cursive;font-size:28px;color:#9b2230}
@@ -748,17 +760,31 @@ function playTrack(i) {
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem("lyly_" + k)) ?? d; } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem("lyly_" + k, JSON.stringify(v)); } catch (e) {} } };
 
 function Garland() {
-  const P = C.photos.length ? C.photos : Array.from({ length: C.captions.length }, () => ""), [f, setF] = useState({}), rows = [];
+  const P = C.photos.length ? C.photos : Array.from({ length: C.captions.length }, () => ""), [selected, setSelected] = useState(null), [flipped, setFlipped] = useState(false), rows = [];
+  const open = i => { setSelected(i); setFlipped(false); };
+  useEffect(() => {
+    if (selected === null) return;
+    const closeOnEscape = e => { if (e.key === "Escape") setSelected(null); };
+    addEventListener("keydown", closeOnEscape);
+    return () => removeEventListener("keydown", closeOnEscape);
+  }, [selected]);
   for (let i = 0; i < P.length; i += 3) rows.push(P.slice(i, i + 3).map((src, j) => ({ src, i: i + j })));
   const XS = [[.18, .5, .82], [.17, .5, .83]];
-  return html`<${Head} title="Our Memories" sub="scroll down, tap a photo to turn it over" />
+  return html`<${Head} title="Our Memories" sub="tap a photo to see it up close, then flip for the note" />
     <div class="scrap"><div class="ph3">${C.photos[0] ? html`<img src=${C.photos[0]} alt="" style=${{ objectPosition: C.photoPos[0] || "50% 50%" }} />` : html`<div class="ph2" />`}</div><img class="frm" src=${ART.frame} alt="" /></div>
     <div class="wall">${rows.map((row, r) => html`<div key=${r} class="strand" style=${{ "--t": (r % 2 ? 1.8 : -1.8) + "deg" }}>
       <svg class="twine" viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0 4 Q50 24 100 4" /></svg>
       ${row.map((p, j) => { const t = XS[r % 2][j], y = 4 + 40 * t * (1 - t);
-        return html`<div key=${p.i} class=${"hp" + (f[p.i] ? " f" : "") + (C.photoStyle[p.i + 1] ? " " + C.photoStyle[p.i + 1] : "")} style=${{ left: t * 100 + "%", top: y + "px", "--r": (((p.i * 37) % 17) - 8) + "deg", "--d": ((p.i * .41) % 2.4) + "s" }} onClick=${() => setF({ ...f, [p.i]: !f[p.i] })}>
-          <div class="in"><div class="fa">${p.src ? html`<img src=${p.src} alt="" loading="lazy" style=${{ objectPosition: C.photoPos[p.i] || "50% 50%" }} />` : html`<div class="ph2" />`}</div><div class="fb">${C.captions[p.i] || "a little moment we will never forget"}</div></div></div>`; })}
-    </div>`)}</div>`;
+        return html`<button key=${p.i} type="button" class=${"hp" + (C.photoStyle[p.i + 1] ? " " + C.photoStyle[p.i + 1] : "")} style=${{ left: t * 100 + "%", top: y + "px", "--r": (((p.i * 37) % 17) - 8) + "deg", "--d": ((p.i * .41) % 2.4) + "s" }} onClick=${() => open(p.i)} aria-label=${"View memory " + (p.i + 1)}>
+          <div class="fa">${p.src ? html`<img src=${p.src} alt="" loading="lazy" style=${{ objectPosition: C.photoPos[p.i] || "50% 50%" }} />` : html`<div class="ph2" />`}</div></button>`; })}
+    </div>`)}</div>
+    ${selected !== null && html`<div class="modal memory-modal" role="dialog" aria-modal="true" aria-label=${"Memory " + (selected + 1)} onClick=${() => setSelected(null)}>
+      <button class="memory-close" type="button" aria-label="Close memory" onClick=${() => setSelected(null)}>\u00d7</button>
+      <div class=${"memory-card" + (flipped ? " f" : "")} role="button" tabindex="0" aria-pressed=${flipped} aria-label=${flipped ? "Show photo" : "Show caption"} onClick=${e => { e.stopPropagation(); setFlipped(!flipped); }} onKeyDown=${e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); setFlipped(!flipped); } }}>
+        <div class="in"><div class="memory-face memory-front">${P[selected] ? html`<img src=${P[selected]} alt=${"Memory " + (selected + 1)} style=${{ objectPosition: C.photoPos[selected] || "50% 50%" }} />` : html`<div class="ph2" />`}</div>
+          <div class="memory-face memory-back"><b>Memory ${selected + 1}</b><p>${C.captions[selected] || "a little moment we will never forget"}</p><small>tap to see the photo</small></div></div>
+      </div>
+    </div>`}`;
 }
 
 function Reasons() {
