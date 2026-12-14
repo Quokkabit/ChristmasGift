@@ -168,6 +168,17 @@ body::after{content:"";position:fixed;left:-15%;right:-15%;bottom:-24vh;height:4
 .last{position:relative;opacity:0;transition:opacity 2.4s;margin-top:22px;display:flex;flex-direction:column;align-items:center}.last.on{opacity:1}
 .last p{font-size:clamp(19px,5vw,24px);font-style:italic}
 .last .ask{font-family:"Great Vibes",cursive;font-style:normal;font-size:clamp(42px,12vw,64px);color:#9b2230;text-shadow:0 2px 0 #fff4d6,0 0 28px rgba(217,169,79,.8);line-height:1.1;margin-top:6px}
+.gate .stage{width:min(88vw,420px,calc((100vh - 410px)*.739));width:min(88vw,420px,calc((100dvh - 410px)*.739))}
+.pw{display:flex;flex-direction:column;align-items:center;gap:6px;width:min(88vw,360px);position:relative;z-index:2;transition:opacity .5s}
+.k1 .pw{opacity:0;pointer-events:none}
+.pwrow{display:flex;gap:8px;width:100%}
+.pwin{flex:1;min-width:0;border:1px solid #d8cbb8;background:rgba(255,250,240,.96);border-radius:99px;padding:12px 18px;font:inherit;font-size:19px;color:var(--ink);text-align:center;letter-spacing:.06em;outline:none;box-shadow:0 6px 16px rgba(90,40,20,.15)}
+.pwin:focus{border-color:#b4323f}
+.pwin.bad{border-color:#b4323f;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.pwgo{border:0;border-radius:99px;background:#9b2230;color:#fff4e0;padding:0 20px;font:inherit;font-size:18px;letter-spacing:.04em}
+.pwmsg{min-height:20px;font-style:italic;color:#9b2230;font-size:16px;margin:0}
+.gate .hint{margin:0}
 </style>
 </head>
 <body>
@@ -181,6 +192,8 @@ const C = {
   name: "Lyly",
   gateTitle: "For the cutest girl, Lyly",
   gateLine: "touch the lock",
+  password: "princess",                 // what she types at the lock (not case sensitive; "my princess" works too)
+  passHint: "a knight and his ____",    // the hint shown under the box
   merry: "Merry Christmas, Lyly",
   song: "assets/audio/christmas-background.mp3",   // the main song that plays across the whole site
   tree: "assets/images/ornaments/christmas-tree.webp",                         // cute Christmas tree (background removed)
@@ -626,14 +639,23 @@ function Snow() {
 }
 
 function Gate({ step, out, onClick }) {
+  const [val, setVal] = useState(""), [bad, setBad] = useState(false), box = useRef(null);
+  const norm = t => t.toLowerCase().replace(/[^a-z]/g, "");
+  const check = () => {
+    if (step) return;
+    const v = norm(val);
+    if (v === norm(C.password) || v === "my" + norm(C.password)) { box.current && box.current.blur(); onClick(); }
+    else { setBad(true); setTimeout(() => setBad(false), 450); }
+  };
+  const focusBox = () => { if (!step && box.current) box.current.focus(); };
   const ks = [1, 2, 3, 4].filter(n => step >= n).map(n => "k" + n).join(" ");
-  return html`<div class=${"screen " + ks + (out ? " out" : "")}>
+  return html`<div class=${"screen gate " + ks + (out ? " out" : "")}>
     <h1 class="gt">${C.gateTitle}</h1>
     <div class="stage">
       <${Img} src=${C.tree} cls="tree" ph=${html`<div class="treePh">tree.png</div>`} />
       ${FL[0] && html`<img class="gf l" src=${FL[0]} alt="" onError=${e => e.target.remove()} />`}
       ${FL[1] && html`<img class="gf r" src=${FL[1]} alt="" onError=${e => e.target.remove()} />`}
-      <div class=${"lockw" + (step ? "" : " idle")} onClick=${onClick} role="button" tabindex="0" aria-label="Unlock" onKeyDown=${e => (e.key === "Enter" || e.key === " ") && onClick()}>
+      <div class=${"lockw" + (step ? "" : " idle")} onClick=${focusBox} role="button" tabindex="0" aria-label="Lock">
         <div class="lg">
           <svg viewBox="0 0 120 160" width="120" height="160">
             <defs><linearGradient id="brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f8dc9d" /><stop offset="1" stopColor="#b8863a" /></linearGradient></defs>
@@ -649,7 +671,11 @@ function Gate({ step, out, onClick }) {
         </div>
       </div>
     </div>
-    <p class="hint">${C.gateLine}</p>
+    <div class="pw">
+      <div class="pwrow"><input ref=${box} class=${"pwin" + (bad ? " bad" : "")} type="text" placeholder="type the password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" value=${val} onInput=${e => setVal(e.target.value)} onKeyDown=${e => e.key === "Enter" && check()} /><button class="pwgo" onClick=${check}>unlock</button></div>
+      <p class="pwmsg">${bad ? "Not quite, try again" : ""}</p>
+      <p class="hint">Hint: ${C.passHint}</p>
+    </div>
   </div>`;
 }
 
